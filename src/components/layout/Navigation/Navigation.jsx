@@ -1,8 +1,9 @@
 import { NavLink } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { cn, playUiTick, playUiClick } from '@utils/index';
+import { useFavorites } from '@hooks/index';
 
-export function NavItem({ to, label, icon: Icon, onClick, layoutId }) {
+export function NavItem({ to, label, icon: Icon, onClick, layoutId, badge }) {
   return (
     <NavLink
       to={to}
@@ -32,6 +33,11 @@ export function NavItem({ to, label, icon: Icon, onClick, layoutId }) {
           )}
           {Icon && <Icon className="w-4 h-4" aria-hidden="true" />}
           <span>{label}</span>
+          {badge > 0 && (
+            <span className="ml-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary/15 px-1 text-[10px] font-bold text-primary">
+              {badge}
+            </span>
+          )}
         </>
       )}
     </NavLink>
@@ -41,6 +47,7 @@ export function NavItem({ to, label, icon: Icon, onClick, layoutId }) {
 export function NavList({ items, orientation = 'horizontal', onItemClick, className }) {
   const isVertical = orientation === 'vertical';
   const layoutId = isVertical ? 'mobileActiveNav' : 'desktopActiveNav';
+  const { favorites } = useFavorites();
 
   return (
     <nav
@@ -57,6 +64,7 @@ export function NavList({ items, orientation = 'horizontal', onItemClick, classN
           to={path}
           label={label}
           icon={icon}
+          badge={id === 'favorites' ? favorites.length : undefined}
           onClick={onItemClick}
           layoutId={layoutId}
         />

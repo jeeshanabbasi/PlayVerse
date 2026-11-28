@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { cn } from '@utils/index';
+import { useFavorites } from '@hooks/index';
 
 export function BottomNav({
   items = [],
@@ -7,6 +8,7 @@ export function BottomNav({
   onSelect,
   className,
 }) {
+  const { favorites } = useFavorites();
   if (!items.length) return null;
 
   return (
@@ -51,6 +53,11 @@ export function BottomNav({
               >
                 {label}
               </span>
+              {id === 'favorites' && favorites.length > 0 && (
+                <span className="absolute right-[calc(50%-1.35rem)] top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9px] font-bold text-primary-foreground">
+                  {favorites.length}
+                </span>
+              )}
               {isActive && (
                 <span
                   className="absolute top-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-primary"
