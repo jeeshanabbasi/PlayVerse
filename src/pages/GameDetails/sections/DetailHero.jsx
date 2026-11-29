@@ -1,4 +1,4 @@
-import { memo, useCallback, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Share2, Users, HardDrive, Shield, Calendar, Building2 } from 'lucide-react';
@@ -18,19 +18,48 @@ export const DetailHero = memo(function DetailHero({ game }) {
   const navigate = useNavigate();
   const { success, info } = useToast();
   const [wishlisted, setWishlisted] = useState(false);
+  const [shareState, setShareState] = useState('idle');
+  const shareResetRef = useRef(null);
   const { isFavorite, toggleFavorite } = useFavorites();
+
+  useEffect(() => () => {
+    if (shareResetRef.current) window.clearTimeout(shareResetRef.current);
+  }, []);
 
   const share = useCallback(async () => {
     const url = window.location.href;
     try {
       if (navigator.share) {
         await navigator.share({ title: game.title, url });
-      } else {
+        setShareState('copied');
+        success('Share complete', game.title);
+      } else if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(url);
+        setShareState('copied');
+        success('Link copied', game.title);
+      } else {
+        const textarea = document.createElement('textarea');
+        textarea.value = url;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        const copied = document.execCommand('copy');
+        textarea.remove();
+        if (!copied) throw new Error('Clipboard unavailable');
+        setShareState('copied');
         success('Link copied', game.title);
       }
-    } catch {
-      info('Share cancelled');
+
+      if (shareResetRef.current) window.clearTimeout(shareResetRef.current);
+      shareResetRef.current = window.setTimeout(() => setShareState('idle'), 1800);
+    } catch (error) {
+      if (error?.name === 'AbortError') {
+        info('Share cancelled');
+      } else {
+        setShareState('error');
+        info('Could not share', 'Try copying the game address manually.');
+      }
     }
   }, [game.title, success, info]);
 
@@ -135,7 +164,7 @@ export const DetailHero = memo(function DetailHero({ game }) {
               variant="secondary"
               size="lg"
               icon={Share2}
-              aria-label="Share game"
+              aria-label={shareState === 'copied' ? 'Link copied' : shareState === 'error' ? 'Share unavailable' : 'Share game'}
               onClick={share}
             />
             <Link
