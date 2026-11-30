@@ -1,10 +1,28 @@
-import { memo } from 'react';
-import { Gamepad2, Wifi, WifiOff } from 'lucide-react';
+import { memo, useEffect, useRef, useState } from 'react';
+import { Check, Copy, Gamepad2, Wifi, WifiOff } from 'lucide-react';
 import { Section } from '@components/layout';
 import { Chip, Tag } from '@ui';
 import { MotionReveal } from '../shared';
 
 export const QuickInfo = memo(function QuickInfo({ game }) {
+  const [copied, setCopied] = useState(false);
+  const resetTimerRef = useRef(null);
+
+  useEffect(() => () => {
+    if (resetTimerRef.current) window.clearTimeout(resetTimerRef.current);
+  }, []);
+
+  const copySlug = async () => {
+    try {
+      await navigator.clipboard?.writeText(game.slug);
+      setCopied(true);
+      if (resetTimerRef.current) window.clearTimeout(resetTimerRef.current);
+      resetTimerRef.current = window.setTimeout(() => setCopied(false), 1500);
+    } catch {
+      setCopied(false);
+    }
+  };
+
   return (
     <Section title="Overview" description={game.description} spacing="md">
       <MotionReveal>
@@ -31,6 +49,22 @@ export const QuickInfo = memo(function QuickInfo({ game }) {
             <div>
               <h3 className="text-heading-sm text-text mb-3">Languages</h3>
               <p className="text-body-md">{game.languages.join(' · ')}</p>
+            </div>
+
+            <div>
+              <h3 className="text-heading-sm text-text mb-3">Game ID</h3>
+              <button
+                type="button"
+                onClick={copySlug}
+                className="inline-flex max-w-full items-center gap-2 rounded-xl border border-border bg-background/40 px-3 py-2 text-left text-xs font-mono text-text-secondary transition hover:border-primary/30 hover:text-text"
+                title="Copy game ID"
+                aria-label="Copy game ID"
+              >
+                <span className="truncate">{game.slug}</span>
+                {copied
+                  ? <Check className="h-3.5 w-3.5 shrink-0 text-success" aria-hidden="true" />
+                  : <Copy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+              </button>
             </div>
           </div>
 
