@@ -56,6 +56,28 @@ export function MainLayout() {
   }, [location.pathname, location.hash]);
 
   useEffect(() => {
+    const scrollToTop = () => {
+      window.scrollTo({
+        top: 0,
+        left: 0,
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      });
+    };
+
+    const handleScrollShortcut = (event) => {
+      const activeTag = document.activeElement?.tagName?.toLowerCase();
+      if (activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select') return;
+      if (event.key === 'Home' && window.scrollY > 400) {
+        event.preventDefault();
+        scrollToTop();
+      }
+    };
+
+    window.addEventListener('keydown', handleScrollShortcut);
+    return () => window.removeEventListener('keydown', handleScrollShortcut);
+  }, []);
+
+  useEffect(() => {
     const updateScrollTopVisibility = () => setShowScrollTop(window.scrollY > 400);
     updateScrollTopVisibility();
     window.addEventListener('scroll', updateScrollTopVisibility, { passive: true });
@@ -150,10 +172,14 @@ export function MainLayout() {
             type="button"
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            onClick={() => window.scrollTo({
+              top: 0,
+              left: 0,
+              behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+            })}
             className="fixed bottom-24 right-4 z-[250] flex h-11 w-11 items-center justify-center rounded-full border border-border bg-surface text-text shadow-lg transition hover:border-primary/40 hover:text-primary md:bottom-6"
             aria-label="Back to top"
-            title="Back to top"
+            title="Back to top (Home)"
           >
             <ArrowUp className="h-5 w-5" aria-hidden="true" />
           </motion.button>
