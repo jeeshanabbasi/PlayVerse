@@ -1,15 +1,45 @@
-import { memo } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Container } from '@components/layout';
 import { GameCard } from '@game';
 import { SearchInput, EmptyState } from '@ui';
-import { pageFade, staggerContainer, staggerItem } from '@utils/index';
+import { getStoredJson, pageFade, setStoredItem, staggerContainer, staggerItem } from '@utils/index';
 import { useGamesExplorer } from '@hooks/index';
 import { GAME_GENRES, GAME_DIFFICULTIES } from '@data/games';
-import { Gamepad2 } from 'lucide-react';
+import { Clock3, Gamepad2, X } from 'lucide-react';
+
+const RECENT_SEARCHES_KEY = 'playverse_recent_searches';
+
+function readRecentSearches() {
+  const value = getStoredJson(RECENT_SEARCHES_KEY, []);
+  return Array.isArray(value)
+    ? value.filter((item) => typeof item === 'string' && item.trim()).slice(0, 5)
+    : [];
+}
 
 function SearchPageComponent() {
   const { query, setQuery, filters, setFilter, results, total } = useGamesExplorer();
+  const [recentSearches, setRecentSearches] = useState(readRecentSearches);
+  const normalizedQuery = useMemo(() => query.trim().toLowerCase(), [query]);
+
+  useEffect(() => {
+    if (!normalizedQuery) return undefined;
+
+    const timer = window.setTimeout(() => {
+      setRecentSearches((current) => {
+        const next = [normalizedQuery, ...current.filter((item) => item !== normalizedQuery)].slice(0, 5);
+        setStoredItem(RECENT_SEARCHES_KEY, JSON.stringify(next));
+        return next;
+      });
+    }, 700);
+
+    return () => window.clearTimeout(timer);
+  }, [normalizedQuery]);
+
+  const clearRecentSearches = () => {
+    setRecentSearches([]);
+    setStoredItem(RECENT_SEARCHES_KEY, '[]');
+  };
 
   return (
     <motion.div
@@ -58,6 +88,33 @@ function SearchPageComponent() {
               inputClassName="bg-surface/90 border-border/80 py-4 px-6 text-base md:text-lg rounded-2xl shadow-[var(--shadow-soft)] focus:border-primary/40 focus:ring-4 focus:ring-primary/10 transition-all duration-200"
             />
           </div>
+
+          {recentSearches.length > 0 && (
+            <div className="flex items-center justify-center gap-2 overflow-x-auto pb-1">
+              <Clock3 className="h-3.5 w-3.5 shrink-0 text-text-muted" aria-hidden="true" />
+              <div className="flex gap-2">
+                {recentSearches.map((term) => (
+                  <button
+                    key={term}
+                    type="button"
+                    onClick={() => setQuery(term)}
+                    className="shrink-0 rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-medium text-text-secondary transition hover:border-primary/30 hover:text-text"
+                  >
+                    {term}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={clearRecentSearches}
+                  className="flex shrink-0 items-center gap-1 rounded-full px-2 py-1.5 text-xs text-text-muted transition hover:text-text"
+                  aria-label="Clear recent searches"
+                >
+                  <X className="h-3 w-3" aria-hidden="true" />
+                  Clear
+                </button>
+              </div>
+            </div>
+          )}
 
           <div className="grid grid-cols-1 gap-3 text-left sm:grid-cols-3">
             <label className="space-y-1 text-xs font-semibold text-text-secondary">
