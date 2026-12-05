@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useDebounce } from './useDebounce';
 import { gamesCatalog } from '@data/games';
+import { getStoredItem, setStoredItem } from '@utils/index';
 
 export const INITIAL_GAME_FILTERS = {
   genre: 'all',
@@ -105,7 +106,14 @@ function sortGames(list, sort) {
 
 export function useGamesExplorer(source = gamesCatalog) {
   const [query, setQuery] = useState('');
-  const [filters, setFilters] = useState(INITIAL_GAME_FILTERS);
+  const [filters, setFilters] = useState(() => {
+    const savedSort = getStoredItem('playverse_catalog_sort');
+    const validSorts = ['trending', 'recently-played', 'difficulty', 'personal-best', 'most-played', 'highest-rated', 'alphabetical', 'newest'];
+    return {
+      ...INITIAL_GAME_FILTERS,
+      sort: validSorts.includes(savedSort) ? savedSort : INITIAL_GAME_FILTERS.sort,
+    };
+  });
   const [isLoading, setIsLoading] = useState(true);
   const [favUpdateKey, setFavUpdateKey] = useState(0);
   const [statsUpdateKey, setStatsUpdateKey] = useState(0);
@@ -129,6 +137,7 @@ export function useGamesExplorer(source = gamesCatalog) {
 
   const setFilter = useCallback((key, value) => {
     setFilters((prev) => ({ ...prev, [key]: value }));
+    if (key === 'sort') setStoredItem('playverse_catalog_sort', value);
   }, []);
 
   const setQuick = useCallback((quick) => {
@@ -138,6 +147,7 @@ export function useGamesExplorer(source = gamesCatalog) {
   const clearFilters = useCallback(() => {
     setQuery('');
     setFilters(INITIAL_GAME_FILTERS);
+    setStoredItem('playverse_catalog_sort', INITIAL_GAME_FILTERS.sort);
   }, []);
 
   const results = useMemo(() => {

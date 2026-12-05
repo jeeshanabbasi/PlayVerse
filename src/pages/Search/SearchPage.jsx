@@ -18,7 +18,7 @@ function readRecentSearches() {
 }
 
 function SearchPageComponent() {
-  const { query, setQuery, filters, setFilter, results, total } = useGamesExplorer();
+  const { query, setQuery, filters, setFilter, results, total, clearFilters } = useGamesExplorer();
   const [recentSearches, setRecentSearches] = useState(readRecentSearches);
   const normalizedQuery = useMemo(() => query.trim().toLowerCase(), [query]);
 
@@ -163,6 +163,15 @@ function SearchPageComponent() {
                   icon={Gamepad2}
                   title="No games found"
                   description={`We couldn't find any games matching "${query}". Try searching for another keyword.`}
+                  action={
+                    <button
+                      type="button"
+                      onClick={clearFilters}
+                      className="btn-secondary justify-center"
+                    >
+                      Clear search and filters
+                    </button>
+                  }
                 />
               </motion.div>
             ) : (
