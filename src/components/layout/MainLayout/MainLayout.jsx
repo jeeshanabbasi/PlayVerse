@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useLocation, useOutlet } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUp } from 'lucide-react';
+import { ArrowUp, Check, Copy } from 'lucide-react';
 import { Header } from '@components/layout/Header';
 import { BottomNav } from '@components/layout/BottomNav';
 import { NAV_ITEMS } from '@constants/navigation';
@@ -19,6 +19,7 @@ export function MainLayout() {
   const [surpriseMeOpen, setSurpriseMeOpen] = useState(false);
   const [shortcutGuideOpen, setShortcutGuideOpen] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const [pageLinkCopied, setPageLinkCopied] = useState(false);
   const { addToast } = useToast();
 
   useEffect(() => {
@@ -133,6 +134,26 @@ export function MainLayout() {
     return () => window.removeEventListener('keydown', handleShortcutGuide);
   }, []);
 
+  const copyPageLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setPageLinkCopied(true);
+      addToast({
+        title: 'Page link copied',
+        description: 'The current address is ready to share.',
+        variant: 'success',
+        duration: 1800,
+      });
+      window.setTimeout(() => setPageLinkCopied(false), 1800);
+    } catch {
+      addToast({
+        title: 'Copy unavailable',
+        description: 'Copy the address from your browser instead.',
+        variant: 'warning',
+      });
+    }
+  };
+
   useKonamiCode(() => {
     const isUnlocked = getStoredItem('playverse_konami_unlocked') === 'true';
     if (!isUnlocked) {
@@ -206,6 +227,20 @@ export function MainLayout() {
         />
         <QuickRollDock />
         {showScrollTop && (
+          <div className="fixed bottom-24 right-4 z-[250] flex items-center gap-2 md:bottom-6">
+          <motion.button
+            type="button"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            onClick={copyPageLink}
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-surface text-text-secondary shadow-lg transition hover:border-primary/40 hover:text-primary"
+            aria-label={pageLinkCopied ? 'Page link copied' : 'Copy current page link'}
+            title={pageLinkCopied ? 'Page link copied' : 'Copy current page link'}
+          >
+            {pageLinkCopied
+              ? <Check className="h-5 w-5 text-success" aria-hidden="true" />
+              : <Copy className="h-5 w-5" aria-hidden="true" />}
+          </motion.button>
           <motion.button
             type="button"
             initial={{ opacity: 0, y: 8 }}
@@ -215,12 +250,13 @@ export function MainLayout() {
               left: 0,
               behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
             })}
-            className="fixed bottom-24 right-4 z-[250] flex h-11 w-11 items-center justify-center rounded-full border border-border bg-surface text-text shadow-lg transition hover:border-primary/40 hover:text-primary md:bottom-6"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-surface text-text shadow-lg transition hover:border-primary/40 hover:text-primary"
             aria-label="Back to top"
             title="Back to top (Home)"
           >
             <ArrowUp className="h-5 w-5" aria-hidden="true" />
           </motion.button>
+          </div>
         )}
       </div>
     </QuickPlayProvider>
