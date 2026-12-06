@@ -22,6 +22,44 @@ export function MainLayout() {
   const { addToast } = useToast();
 
   useEffect(() => {
+    let wasOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+
+    if (wasOffline) {
+      addToast({
+        title: 'You are offline',
+        description: 'Saved games and local progress remain available.',
+        variant: 'warning',
+      });
+    }
+
+    const handleOffline = () => {
+      wasOffline = true;
+      addToast({
+        title: 'Connection lost',
+        description: 'PlayVerse will keep your local progress safe.',
+        variant: 'warning',
+      });
+    };
+
+    const handleOnline = () => {
+      if (!wasOffline) return;
+      wasOffline = false;
+      addToast({
+        title: 'Back online',
+        description: 'Your connection has been restored.',
+        variant: 'success',
+      });
+    };
+
+    window.addEventListener('offline', handleOffline);
+    window.addEventListener('online', handleOnline);
+    return () => {
+      window.removeEventListener('offline', handleOffline);
+      window.removeEventListener('online', handleOnline);
+    };
+  }, [addToast]);
+
+  useEffect(() => {
     const storedTheme = getStoredItem('playverse_accent_theme') || 'purple';
     const compactDensity = getStoredItem('playverse_compact_density') === 'true';
     document.documentElement.setAttribute('data-accent-theme', storedTheme);
