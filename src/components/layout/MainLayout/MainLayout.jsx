@@ -11,6 +11,7 @@ import { QuickPlayProvider, useToast } from '@context/index';
 import { CommandPalette, SurpriseMeModal, ArcadeScreensaver, TrophyCelebrationModal, QuickRollDock, ShortcutGuideModal } from '@components/common';
 import { useKonamiCode } from '@hooks/index';
 import { getStoredItem, setStoredItem } from '@utils/index';
+import { gamesCatalog } from '@data/games';
 
 export function MainLayout() {
   const location = useLocation();
@@ -21,6 +22,40 @@ export function MainLayout() {
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [pageLinkCopied, setPageLinkCopied] = useState(false);
   const { addToast } = useToast();
+
+  useEffect(() => {
+    const routeTitles = {
+      '/': 'Home',
+      '/games': 'Games',
+      '/discover': 'Discover',
+      '/about': 'About',
+      '/search': 'Search',
+      '/stats': 'Player Stats',
+      '/favorites': 'Favorites',
+    };
+
+    let title = routeTitles[location.pathname];
+    const gameMatch = location.pathname.match(/^\/(game|play)\/([^/]+)/);
+
+    if (gameMatch) {
+      const game = gamesCatalog.find((item) => item.id === gameMatch[2]);
+      if (game) title = gameMatch[1] === 'play' ? `Play ${game.title}` : game.title;
+    }
+
+    document.title = title ? `${title} | PlayVerse` : 'Page Not Found | PlayVerse';
+
+    let description = document.querySelector('meta[name="description"]');
+    if (!description) {
+      description = document.createElement('meta');
+      description.setAttribute('name', 'description');
+      document.head.appendChild(description);
+    }
+
+    description.setAttribute(
+      'content',
+      title ? `Explore ${title.replace(' | PlayVerse', '')} on PlayVerse.` : 'Browse PlayVerse arcade games.',
+    );
+  }, [location.pathname]);
 
   useEffect(() => {
     let wasOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
