@@ -109,7 +109,14 @@ export function MainLayout() {
   useEffect(() => {
     const frameId = window.requestAnimationFrame(() => {
       if (location.hash) {
-        const target = document.querySelector(location.hash);
+        const encodedId = location.hash.slice(1);
+        let targetId = encodedId;
+        try {
+          targetId = decodeURIComponent(encodedId);
+        } catch {
+          targetId = encodedId;
+        }
+        const target = document.getElementById(targetId);
         if (target) {
           target.scrollIntoView({
             behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
