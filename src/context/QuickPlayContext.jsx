@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useCallback, useMemo } from 'react';
+import { createContext, useContext, useState, useCallback, useEffect, useMemo } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { GamePlayShell } from '@games';
 import { X } from 'lucide-react';
@@ -29,6 +29,20 @@ export function QuickPlayProvider({ children }) {
     playUiClick();
     setActiveSlug(null);
   }, []);
+
+  useEffect(() => {
+    if (!activeSlug) return undefined;
+
+    const handleEscape = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeGame();
+      }
+    };
+
+    window.addEventListener('keydown', handleEscape);
+    return () => window.removeEventListener('keydown', handleEscape);
+  }, [activeSlug, closeGame]);
 
   const value = useMemo(
     () => ({ activeSlug, openGame, closeGame }),
