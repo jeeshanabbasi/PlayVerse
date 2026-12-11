@@ -3,19 +3,14 @@ import { Bell, CalendarClock, CheckCheck, History, Sparkles } from 'lucide-react
 import { motion, AnimatePresence } from 'framer-motion';
 import { comingSoonGames } from '@data/index';
 import { gamesCatalog } from '@data/games';
-import { playUiClick, playUiTick } from '@utils/index';
+import { getStoredJson, playUiClick, playUiTick, setStoredItem } from '@utils/index';
 
 const REMINDER_KEY = 'playverse_coming_soon_reminders';
 const READ_KEY = 'playverse_notification_reads';
 
 function readArray(key) {
-  try {
-    const raw = localStorage.getItem(key);
-    const value = raw ? JSON.parse(raw) : [];
-    return Array.isArray(value) ? value : [];
-  } catch {
-    return [];
-  }
+  const value = getStoredJson(key, []);
+  return Array.isArray(value) ? value.filter(Boolean) : [];
 }
 
 function getNotifications() {
@@ -85,7 +80,14 @@ export function NotificationCenter() {
     playUiClick();
     const next = new Set([...readIds, ...notifications.map((item) => item.id)]);
     setReadIds(next);
-    localStorage.setItem(READ_KEY, JSON.stringify([...next]));
+    setStoredItem(READ_KEY, JSON.stringify([...next]));
+  };
+
+  const markRead = (id) => {
+    playUiClick();
+    const next = new Set([...readIds, id]);
+    setReadIds(next);
+    setStoredItem(READ_KEY, JSON.stringify([...next]));
   };
 
   const toggleOpen = () => {
@@ -143,9 +145,12 @@ export function NotificationCenter() {
                 const Icon = item.icon;
                 const isUnread = !readIds.has(item.id);
                 return (
-                  <div
+                  <button
+                    type="button"
                     key={item.id}
-                    className={`flex gap-3 rounded-xl p-2.5 transition-colors ${isUnread ? 'bg-primary/10' : 'hover:bg-surface-hover'}`}
+                    onClick={() => isUnread && markRead(item.id)}
+                    className={`flex w-full gap-3 rounded-xl p-2.5 text-left transition-colors ${isUnread ? 'bg-primary/10 hover:bg-primary/15' : 'hover:bg-surface-hover'}`}
+                    aria-label={isUnread ? `Mark ${item.title} as read` : `${item.title}, read`}
                   >
                     <div className={`mt-0.5 shrink-0 ${item.tone}`}>
                       <Icon className="h-4 w-4" aria-hidden="true" />
@@ -157,7 +162,7 @@ export function NotificationCenter() {
                       </div>
                       <p className="mt-0.5 text-[11px] leading-relaxed text-text-secondary">{item.description}</p>
                     </div>
-                  </div>
+                  </button>
                 );
               })}
             </div>
