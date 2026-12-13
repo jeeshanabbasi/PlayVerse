@@ -1,6 +1,6 @@
 import { memo, useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Volume2, VolumeX, Tv, Trash2, ShieldAlert, User, Palette, Gamepad, Sparkles, Download, HeartOff, Rows3 } from 'lucide-react';
+import { X, Volume2, VolumeX, Tv, Trash2, ShieldAlert, User, Palette, Gamepad, Sparkles, Download, HeartOff, Rows3, RotateCcw } from 'lucide-react';
 import {
   cn,
   getStoredItem,
@@ -154,6 +154,21 @@ function SettingsDrawerComponent({ isOpen, onClose }) {
         });
       }
     }
+  };
+
+  const handleResetViewPreferences = () => {
+    playUiClick();
+    setCompactDensity(false);
+    setStoredItem('playverse_compact_density', 'false');
+    setStoredItem('playverse_games_view', 'grid');
+    setStoredItem('playverse_catalog_sort', 'trending');
+    document.documentElement.setAttribute('data-density', 'comfortable');
+    window.dispatchEvent(new Event('playverse_view_preferences_updated'));
+    addToast({
+      title: 'View preferences reset',
+      description: 'Comfortable layout, grid view, and Trending sort restored.',
+      variant: 'success',
+    });
   };
 
   const handleClearFavorites = () => {
@@ -408,6 +423,14 @@ function SettingsDrawerComponent({ isOpen, onClose }) {
 
             {/* Reset data block */}
             <div className="space-y-4 mt-8 pt-4 border-t border-border/40">
+              <button
+                type="button"
+                onClick={handleResetViewPreferences}
+                className="w-full flex items-center justify-center gap-2 rounded-xl border border-border bg-surface py-2.5 text-xs font-semibold text-text-secondary transition-colors hover:border-primary/30 hover:text-primary"
+              >
+                <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                Reset View Preferences
+              </button>
               <div className="grid grid-cols-2 gap-2">
                 <button type="button" onClick={handleExportData} className="flex items-center justify-center gap-2 rounded-xl border border-border bg-surface py-2.5 text-xs font-semibold text-text-secondary transition-colors hover:border-border-hover hover:text-text">
                   <Download className="h-4 w-4" /> Export Progress

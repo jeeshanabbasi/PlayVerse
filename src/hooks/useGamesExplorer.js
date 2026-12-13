@@ -120,6 +120,14 @@ export function useGamesExplorer(source = gamesCatalog) {
   const debouncedQuery = useDebounce(query, 280);
 
   useEffect(() => {
+    const handleViewReset = () => {
+      setFilters((prev) => ({ ...prev, sort: INITIAL_GAME_FILTERS.sort }));
+    };
+    window.addEventListener('playverse_view_preferences_updated', handleViewReset);
+    return () => window.removeEventListener('playverse_view_preferences_updated', handleViewReset);
+  }, []);
+
+  useEffect(() => {
     const id = setTimeout(() => setIsLoading(false), 450);
     return () => clearTimeout(id);
   }, []);

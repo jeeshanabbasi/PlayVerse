@@ -17,6 +17,12 @@ function GamesPageComponent() {
   });
 
   useEffect(() => {
+    const handleViewReset = () => setViewMode('grid');
+    window.addEventListener('playverse_view_preferences_updated', handleViewReset);
+    return () => window.removeEventListener('playverse_view_preferences_updated', handleViewReset);
+  }, []);
+
+  useEffect(() => {
     try {
       localStorage.setItem('playverse_games_view', viewMode);
     } catch {

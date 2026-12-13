@@ -3,20 +3,21 @@ import { motion } from 'framer-motion';
 import { Sparkles, Target, Zap } from 'lucide-react';
 import { useQuickPlay } from '@context/index';
 import { gamesCatalog } from '@data/games';
+import { getStoredItem, getStoredJson } from '@utils/index';
+
+function readNumber(key) {
+  const value = Number(getStoredItem(key) || 0);
+  return Number.isFinite(value) ? Math.max(0, value) : 0;
+}
 
 function getArcadePulse() {
-  const favoriteIds = (() => {
-    try {
-      return JSON.parse(localStorage.getItem('playverse_favorites') || '[]');
-    } catch {
-      return [];
-    }
-  })();
+  const storedFavorites = getStoredJson('playverse_favorites', []);
+  const favoriteIds = Array.isArray(storedFavorites) ? storedFavorites : [];
 
   const ranked = gamesCatalog
     .map((game) => {
-      const plays = Number(localStorage.getItem(`playverse.game.${game.id}.playCount`) || 0);
-      const highScore = Number(localStorage.getItem(`playverse.game.${game.id}.highScore`) || 0);
+      const plays = readNumber(`playverse.game.${game.id}.playCount`);
+      const highScore = readNumber(`playverse.game.${game.id}.highScore`);
       const isFavorite = favoriteIds.includes(game.id);
       return {
         ...game,
@@ -27,9 +28,10 @@ function getArcadePulse() {
     })
     .sort((a, b) => b.plays - a.plays || b.highScore - a.highScore);
 
-  const topGame = ranked.find((game) => game.plays > 0) ?? gamesCatalog[0];
-  const bestGame = ranked.find((game) => game.highScore > 0) ?? topGame ?? gamesCatalog[0];
-  const favoriteGame = ranked.find((game) => game.isFavorite) ?? topGame ?? gamesCatalog[0];
+  const fallbackGame = ranked[0] ?? { ...gamesCatalog[0], plays: 0, highScore: 0, isFavorite: false };
+  const topGame = ranked.find((game) => game.plays > 0) ?? fallbackGame;
+  const bestGame = ranked.find((game) => game.highScore > 0) ?? topGame;
+  const favoriteGame = ranked.find((game) => game.isFavorite) ?? topGame;
 
   return {
     topGame,
