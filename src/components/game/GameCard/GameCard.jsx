@@ -1,5 +1,4 @@
-import { memo, useEffect, useState, useRef } from 'react';
-import { motion } from 'framer-motion';
+import { memo, useEffect, useState } from 'react';
 import { Play, Info, Heart, Trophy } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { cn, getStoredItem, playUiTick, playUiClick } from '@utils/index';
@@ -26,11 +25,8 @@ function GameCardComponent({
 }) {
   const navigate = useNavigate();
   const slug = id;
-  const cardRef = useRef(null);
-  const [imageLoaded, setImageLoaded] = useState(false);
   const [personalBest, setPersonalBest] = useState(() => getPersonalBest(id));
   const [playCount, setPlayCount] = useState(() => getPlayCount(id));
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0, shineX: 50, shineY: 50, active: false });
   const { openGame } = useQuickPlay();
   const { isFavorite, toggleFavorite } = useFavorites();
 
@@ -47,25 +43,6 @@ function GameCardComponent({
     };
   }, [slug]);
 
-  const handleMouseMove = (e) => {
-    if (!cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-
-    setTilt({
-      rx: -y * 12,
-      ry: x * 12,
-      shineX: (x + 0.5) * 100,
-      shineY: (y + 0.5) * 100,
-      active: true,
-    });
-  };
-
-  const handleMouseLeave = () => {
-    setTilt({ rx: 0, ry: 0, shineX: 50, shineY: 50, active: false });
-  };
-
   const handleInfoClick = (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -80,37 +57,8 @@ function GameCardComponent({
   };
 
   return (
-    <div
-      ref={cardRef}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      className={cn('relative perspective-1000 select-none', className)}
-      style={{ perspective: '1000px' }}
-    >
-      <motion.div
-        animate={{
-          rotateX: tilt.rx,
-          rotateY: tilt.ry,
-          scale: tilt.active ? 1.025 : 1,
-        }}
-        transition={{ type: 'spring', stiffness: 350, damping: 25 }}
-        style={{ transformStyle: 'preserve-3d' }}
-        className="group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-[var(--shadow-card)] transition-colors duration-300 hover:border-primary/40 hover:shadow-[var(--shadow-glow-primary)]"
-      >
-        {/* Holographic 3D Rainbow Foil Shine Overlay */}
-        <div
-          className={cn(
-            'pointer-events-none absolute inset-0 z-30 transition-opacity duration-300 rounded-2xl',
-            tilt.active ? 'opacity-80' : 'opacity-0'
-          )}
-          style={{
-            background: `
-              radial-gradient(circle at ${tilt.shineX}% ${tilt.shineY}%, rgba(255, 255, 255, 0.45) 0%, rgba(244, 114, 182, 0.25) 25%, rgba(34, 211, 238, 0.25) 50%, transparent 75%),
-              linear-gradient(${tilt.shineX * 2}deg, rgba(255,0,128,0.08), rgba(0,255,255,0.08), rgba(255,255,0,0.08))
-            `,
-            mixBlendMode: 'color-dodge',
-          }}
-        />
+    <div className={cn('relative select-none', className)}>
+      <div className="group relative flex flex-col overflow-hidden rounded-lg border border-border bg-surface transition-colors duration-200 hover:border-border-hover">
 
         {/* Thumbnail Container */}
         <Link
@@ -120,29 +68,16 @@ function GameCardComponent({
           className="relative block aspect-[16/10] overflow-hidden bg-surface-elevated"
         >
           {image ? (
-            <>
-              {/* Shimmer skeleton */}
-              {!imageLoaded && (
-                <div className="absolute inset-0 bg-gradient-to-r from-surface-elevated via-surface-hover to-surface-elevated bg-[length:200%_100%] animate-shimmer" />
-              )}
-              <img
-                src={image}
-                alt={title}
-                onLoad={() => setImageLoaded(true)}
-                className={cn(
-                  'h-full w-full object-cover transition-all duration-500 group-hover:scale-105',
-                  imageLoaded ? 'opacity-100' : 'opacity-0 scale-95'
-                )}
-                loading="lazy"
-              />
-            </>
+            <img
+              src={image}
+              alt={title}
+              className="h-full w-full object-cover"
+              loading="lazy"
+            />
           ) : (
             <div className="absolute inset-0 bg-gradient-to-br from-surface-elevated to-background" />
           )}
           
-          {/* Subtle overlay on hover */}
-          <div className="absolute inset-0 bg-black/0 transition-colors duration-300 group-hover:bg-black/15" />
-
           {/* Favorite Heart Button (Absolute Position Top-Left) */}
           <button
             type="button"
@@ -152,7 +87,7 @@ function GameCardComponent({
               'absolute top-3 left-3 z-20 flex h-8 w-8 items-center justify-center rounded-full border backdrop-blur-md transition-all duration-200 cursor-pointer',
               isFavorite(slug)
                 ? 'bg-primary/20 border-primary/40 text-primary opacity-100 shadow-[var(--shadow-glow)]'
-                : 'bg-background/80 text-text-secondary border-border/40 opacity-0 group-hover:opacity-100 hover:bg-background hover:text-text'
+                : 'bg-background/90 text-text-secondary border-border/60 hover:bg-background hover:text-text'
             )}
             title={isFavorite(slug) ? 'Remove from favorites' : 'Add to favorites'}
             aria-label={isFavorite(slug) ? `Remove ${title} from favorites` : `Add ${title} to favorites`}
@@ -164,7 +99,7 @@ function GameCardComponent({
           <button
             onClick={handleInfoClick}
             onMouseEnter={playUiTick}
-            className="absolute top-3 right-3 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-background/80 text-text-secondary border border-border/40 backdrop-blur-md opacity-0 group-hover:opacity-100 transition-all duration-200 hover:bg-background hover:text-text cursor-pointer"
+            className="absolute top-3 right-3 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-background/90 text-text-secondary border border-border/60 transition-colors duration-200 hover:bg-background hover:text-text cursor-pointer"
             title="Game Info & Achievements"
             aria-label={`View achievements and controls for ${title}`}
           >
@@ -187,7 +122,7 @@ function GameCardComponent({
                 </div>
               )}
             </div>
-            <h3 className="text-heading-md text-text truncate group-hover:text-primary transition-colors">
+            <h3 className="text-heading-md text-text truncate">
               {title}
             </h3>
             <p className="text-body-sm text-text-muted mt-1">
@@ -214,7 +149,7 @@ function GameCardComponent({
             <CopyButton url={window.location.origin + `/play/${slug}`} />
           </div>
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 }
