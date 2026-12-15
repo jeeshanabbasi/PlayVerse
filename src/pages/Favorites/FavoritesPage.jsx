@@ -1,4 +1,4 @@
-import { memo, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Heart, Gamepad2 } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -7,18 +7,25 @@ import { GameCard } from '@game';
 import { EmptyState } from '@ui';
 import { gamesCatalog } from '@data/games';
 import { useFavorites } from '@hooks/index';
-import { pageFade, staggerContainer, staggerItem } from '@utils/index';
+import { getStoredItem, pageFade, setStoredItem, staggerContainer, staggerItem } from '@utils/index';
 
 function FavoritesPageComponent() {
   const { favorites } = useFavorites();
-  const [sortBy, setSortBy] = useState('saved');
+  const [sortBy, setSortBy] = useState(() => {
+    const saved = getStoredItem('playverse_favorites_sort');
+    return ['saved', 'title', 'score', 'plays'].includes(saved) ? saved : 'saved';
+  });
+
+  useEffect(() => {
+    setStoredItem('playverse_favorites_sort', sortBy);
+  }, [sortBy]);
   const games = favorites
     .map((id) => gamesCatalog.find((game) => game.id === id))
     .filter(Boolean)
     .map((game) => ({
       ...game,
-      highScore: Number(localStorage.getItem(`playverse.game.${game.id}.highScore`) || 0),
-      playCount: Number(localStorage.getItem(`playverse.game.${game.id}.playCount`) || 0),
+      highScore: Number(getStoredItem(`playverse.game.${game.id}.highScore`) || 0),
+      playCount: Number(getStoredItem(`playverse.game.${game.id}.playCount`) || 0),
     }));
 
   const sortedGames = [...games].sort((a, b) => {
