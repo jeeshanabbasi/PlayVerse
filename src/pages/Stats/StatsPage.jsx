@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { Container } from '@components/layout';
 import { gamesCatalog } from '@data/games';
 import { useToast } from '@hooks/index';
-import { pageFade, cn } from '@utils/index';
+import { getStoredItem, pageFade, cn, setStoredItem } from '@utils/index';
 
 const STORAGE_PREFIX = 'playverse.game';
 
@@ -77,8 +77,15 @@ function StatCard({ icon: Icon, label, value, detail }) {
 
 function StatsPageComponent() {
   const [stats, setStats] = useState(getStats);
-  const [activitySort, setActivitySort] = useState('sessions');
+  const [activitySort, setActivitySort] = useState(() => {
+    const saved = getStoredItem('playverse_stats_activity_sort');
+    return ['sessions', 'score', 'recent'].includes(saved) ? saved : 'sessions';
+  });
   const { success, error } = useToast();
+
+  useEffect(() => {
+    setStoredItem('playverse_stats_activity_sort', activitySort);
+  }, [activitySort]);
 
   useEffect(() => {
     const refresh = () => setStats(getStats());
