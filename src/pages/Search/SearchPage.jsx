@@ -36,6 +36,17 @@ function SearchPageComponent() {
     return () => window.clearTimeout(timer);
   }, [normalizedQuery]);
 
+  const saveRecentSearch = (term) => {
+    const normalized = term.trim().toLowerCase();
+    if (!normalized) return;
+
+    setRecentSearches((current) => {
+      const next = [normalized, ...current.filter((item) => item !== normalized)].slice(0, 5);
+      setStoredItem(RECENT_SEARCHES_KEY, JSON.stringify(next));
+      return next;
+    });
+  };
+
   const clearRecentSearches = () => {
     setRecentSearches([]);
     setStoredItem(RECENT_SEARCHES_KEY, '[]');
@@ -84,6 +95,9 @@ function SearchPageComponent() {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               onClear={() => setQuery('')}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') saveRecentSearch(query);
+              }}
               className="relative"
               inputClassName="bg-surface/90 border-border/80 py-4 px-6 text-base md:text-lg rounded-2xl shadow-[var(--shadow-soft)] focus:border-primary/40 focus:ring-4 focus:ring-primary/10 transition-all duration-200"
             />
