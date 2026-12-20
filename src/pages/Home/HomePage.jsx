@@ -3,35 +3,11 @@ import { motion } from 'framer-motion';
 import { pageFade } from '@utils/index';
 import { HeroSection } from './sections/HeroSection';
 import { FeaturedSection } from './sections/FeaturedSection';
-import { ContinuePlayingSection } from './sections/ContinuePlayingSection';
 import { LeaderboardSection } from './sections/LeaderboardSection';
 import { DailyChallengeSection } from './sections/DailyChallengeSection';
-import { ActivityFeedSection } from './sections/ActivityFeedSection';
-import { QuestBoardSection } from './sections/QuestBoardSection';
-import { WeeklyChallengesSection } from './sections/WeeklyChallengesSection';
-import { RewardVaultSection } from './sections/RewardVaultSection';
-import { SeasonalPassSection } from './sections/SeasonalPassSection';
-import { DailyBonusSection } from './sections/DailyBonusSection';
 import { RecommendedSection } from './sections/RecommendedSection';
-import { CatalogProgressSection } from './sections/CatalogProgressSection';
-import { SessionStreakSection } from './sections/SessionStreakSection';
 import { QuickResumeSection } from './sections/QuickResumeSection';
-import { QuickStartQueueSection } from './sections/QuickStartQueueSection';
-import { ArcadeMomentumSection } from './sections/ArcadeMomentumSection';
-import { HighScoreLadderSection } from './sections/HighScoreLadderSection';
-import { XPGoalSection } from './sections/XPGoalSection';
-import { StreakBoostSection } from './sections/StreakBoostSection';
-import { NightModeBoostSection } from './sections/NightModeBoostSection';
-import { FavoriteGenreSpotlightSection } from './sections/FavoriteGenreSpotlightSection';
-import { WeeklyMomentumSection } from './sections/WeeklyMomentumSection';
-import { BestScoreSpotlightSection } from './sections/BestScoreSpotlightSection';
-import { LastWeekWinsSection } from './sections/LastWeekWinsSection';
-import { PlayTimeSummarySection } from './sections/PlayTimeSummarySection';
-import { LuckyPickSection } from './sections/LuckyPickSection';
-import { ChallengeBurstSection } from './sections/ChallengeBurstSection';
-import { ArcadePulseSection } from './sections/ArcadePulseSection';
-import { FreshStartSection } from './sections/FreshStartSection';
-import { AchievementsHub, ProfileLevelCard } from '@components/game';
+import { ProfileLevelCard } from '@components/game';
 
 function HomePageComponent() {
   return (
@@ -40,37 +16,16 @@ function HomePageComponent() {
       animate={pageFade.animate}
       exit={pageFade.exit}
       transition={pageFade.transition}
-      className="pb-16 flex flex-col gap-16 md:gap-24"
+      className="flex flex-col gap-10 pb-16 md:gap-16"
     >
       <HeroSection />
       
-      <div className="container-app flex flex-col gap-12 md:gap-16">
-        <AchievementsHub />
-        <ProfileLevelCard />
+      <div className="container-app flex flex-col gap-10 md:gap-14">
         <QuickResumeSection />
-        <QuickStartQueueSection />
-        <ArcadeMomentumSection />
-        <HighScoreLadderSection />
-        <XPGoalSection />
-        <StreakBoostSection />
-        <NightModeBoostSection />
-        <FavoriteGenreSpotlightSection />
-        <WeeklyMomentumSection />
-        <BestScoreSpotlightSection />
-        <LastWeekWinsSection />
-        <LuckyPickSection />
-        <ChallengeBurstSection />
-        <ArcadePulseSection />
-        <FreshStartSection />
-        <PlayTimeSummarySection />
-        <CatalogProgressSection />
-        <SessionStreakSection />
-        <DailyBonusSection />
-        <DailyChallengeSection />
-        <QuestBoardSection />
         <FeaturedSection />
-        <ContinuePlayingSection />
+        <DailyChallengeSection />
         <RecommendedSection />
+        <ProfileLevelCard />
         <LeaderboardSection />
       </div>
     </motion.div>

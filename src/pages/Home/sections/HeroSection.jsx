@@ -166,6 +166,7 @@ export const HeroSection = memo(function HeroSection() {
         ref={canvasRef}
         className="absolute inset-0 w-full h-full block pointer-events-auto"
         style={{ zIndex: 1 }}
+        aria-hidden="true"
       />
 
       {/* Decorative gradient overlay */}
@@ -178,7 +179,7 @@ export const HeroSection = memo(function HeroSection() {
         aria-hidden="true" 
       />
 
-      <div className="relative max-w-3xl mx-auto space-y-6 md:space-y-8 flex flex-col items-center" style={{ zIndex: 10 }}>
+      <div className="relative mx-auto flex w-full max-w-4xl flex-col items-center space-y-6 px-2 md:space-y-8" style={{ zIndex: 10 }}>
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
@@ -186,11 +187,11 @@ export const HeroSection = memo(function HeroSection() {
           className="space-y-4"
         >
           <h1 className="text-display-lg md:text-display-xl font-bold tracking-tight text-text">
-            Polished Mini Games. <span className="gradient-text">Instant Play.</span>
+            Your next favorite game. <span className="gradient-text">One click away.</span>
           </h1>
           
-          <p className="text-body-lg max-w-xl mx-auto text-text-secondary text-base md:text-lg">
-            A curated portfolio of 12 classic browser games built with a philosophy of absolute simplicity, polished animations, and zero clutter.
+          <p className="text-body-lg mx-auto max-w-2xl text-base text-text-secondary md:text-lg">
+            Jump into quick, polished browser games. No downloads, no waiting—just press play.
           </p>
         </motion.div>
 
