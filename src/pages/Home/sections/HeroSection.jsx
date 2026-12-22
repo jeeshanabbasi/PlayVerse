@@ -1,9 +1,10 @@
 import { memo, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Dices } from 'lucide-react';
+import { ArrowRight, Dices, Gamepad2, Sparkles, Trophy } from 'lucide-react';
 import { Button } from '@ui';
 import { playUiClick } from '@utils/index';
+import { gamesCatalog } from '@data/games';
 
 export const HeroSection = memo(function HeroSection() {
   const canvasRef = useRef(null);
@@ -159,8 +160,10 @@ export const HeroSection = memo(function HeroSection() {
     };
   }, []);
 
+  const spotlight = gamesCatalog.find((game) => game.id === 'tetris') ?? gamesCatalog[0];
+
   return (
-    <section className="relative flex flex-col justify-center items-center text-center px-4 pt-24 pb-16 md:pt-36 md:pb-24 overflow-hidden min-h-[60vh] md:min-h-[65vh]">
+    <section className="relative flex min-h-[72vh] items-center overflow-hidden px-4 pb-12 pt-24 md:min-h-[70vh] md:px-6 md:pb-16 md:pt-32">
       {/* Interactive 3D Canvas Background */}
       <canvas
         ref={canvasRef}
@@ -179,56 +182,119 @@ export const HeroSection = memo(function HeroSection() {
         aria-hidden="true" 
       />
 
-      <div className="relative mx-auto flex w-full max-w-4xl flex-col items-center space-y-6 px-2 md:space-y-8" style={{ zIndex: 10 }}>
+      <div className="container-app relative grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr]" style={{ zIndex: 10 }}>
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="space-y-4"
+          initial={{ opacity: 0, x: -24 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+          className="max-w-3xl"
         >
-          <h1 className="text-display-lg md:text-display-xl font-bold tracking-tight text-text">
-            Your next favorite game. <span className="gradient-text">One click away.</span>
+          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-accent/20 bg-accent/10 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.22em] text-accent backdrop-blur-md">
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            A universe in every click
+          </div>
+
+          <h1 className="text-display-lg md:text-display-xl font-bold leading-[0.96] tracking-tight text-text">
+            Between one heartbeat
+            <br />
+            and <span className="gradient-text">the next adventure.</span>
           </h1>
-          
-          <p className="text-body-lg mx-auto max-w-2xl text-base text-text-secondary md:text-lg">
-            Jump into quick, polished browser games. No downloads, no waiting—just press play.
+
+          <p className="mt-6 max-w-xl text-base leading-relaxed text-text-secondary md:text-lg">
+            Pick a world, chase a high score, and make a little time feel legendary.
+            Every game is ready—no downloads, no waiting.
           </p>
+
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <Button
+              size="lg"
+              className="group w-full sm:w-auto px-7"
+              onClick={() => {
+                document.getElementById('featured-grid')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+            >
+              <Gamepad2 className="h-5 w-5" aria-hidden="true" />
+              Explore games
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+            </Button>
+
+            <button
+              type="button"
+              onClick={() => {
+                playUiClick();
+                window.dispatchEvent(new Event('playverse_open_surprise_me'));
+              }}
+              className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-primary/40 bg-primary/10 px-6 text-base font-semibold text-primary backdrop-blur-md transition-all duration-200 hover:bg-primary/20 sm:w-auto"
+            >
+              <Dices className="h-5 w-5" aria-hidden="true" />
+              Surprise me
+            </button>
+          </div>
+
+          <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-text-secondary">
+            <span className="inline-flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-success shadow-[0_0_12px_rgba(34,197,94,0.8)]" />
+              Instant play
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <Trophy className="h-4 w-4 text-warning" />
+              Daily challenges
+            </span>
+          </div>
         </motion.div>
 
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-          className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto"
+          initial={{ opacity: 0, scale: 0.94, x: 24 }}
+          animate={{ opacity: 1, scale: 1, x: 0 }}
+          transition={{ duration: 0.8, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+          className="relative hidden min-h-[420px] lg:block"
         >
-          <Button
-            size="lg"
-            className="w-full sm:w-auto px-8"
-            onClick={() => {
-              document.getElementById('featured-grid')?.scrollIntoView({ behavior: 'smooth' });
-            }}
-          >
-            Play Games
-          </Button>
+          <div className="absolute left-1/2 top-1/2 h-[340px] w-[340px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-primary/20 bg-primary/5 blur-[1px]" />
+          <div className="absolute left-1/2 top-1/2 h-[250px] w-[250px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-accent/30" />
 
           <Link
-            to="/games"
-            className="inline-flex h-12 w-full sm:w-auto items-center justify-center rounded-xl border border-border bg-surface/50 hover:bg-surface px-8 text-base font-medium text-text transition-colors duration-200"
+            to={`/play/${spotlight.id}`}
+            className="group absolute left-1/2 top-1/2 w-[310px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-3xl border border-white/10 bg-surface/85 shadow-[0_30px_80px_rgba(0,0,0,0.55)] backdrop-blur-xl transition-transform duration-500 hover:-translate-y-[52%] hover:rotate-[-1deg]"
           >
-            Browse Collection
+            <div className="relative aspect-[16/11] overflow-hidden">
+              <img
+                src={spotlight.image}
+                alt={spotlight.title}
+                className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-surface via-transparent to-transparent" />
+              <span className="absolute left-4 top-4 rounded-full border border-white/15 bg-background/70 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white backdrop-blur-md">
+                Today's spotlight
+              </span>
+            </div>
+            <div className="flex items-center justify-between px-5 pb-5">
+              <div>
+                <p className="text-xs text-accent">Classic · Arcade</p>
+                <h2 className="mt-1 text-xl font-bold text-text">{spotlight.title}</h2>
+              </div>
+              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-white shadow-[var(--shadow-glow-primary)] transition-transform duration-300 group-hover:scale-110">
+                <ArrowRight className="h-5 w-5" aria-hidden="true" />
+              </span>
+            </div>
           </Link>
 
-          <button
-            type="button"
-            onClick={() => {
-              playUiClick();
-              window.dispatchEvent(new Event('playverse_open_surprise_me'));
-            }}
-            className="inline-flex h-12 w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-primary/40 bg-primary/10 hover:bg-primary/20 px-6 text-base font-semibold text-primary shadow-[var(--shadow-glow)] transition-all duration-200 cursor-pointer"
+          <motion.div
+            animate={{ y: [0, -8, 0] }}
+            transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute right-0 top-16 rounded-2xl border border-border bg-surface/75 px-4 py-3 backdrop-blur-xl"
           >
-            <Dices className="w-5 h-5 animate-spin-slow" />
-            <span>Surprise Me</span>
-          </button>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-text-muted">Daily players</p>
+            <p className="mt-1 text-lg font-bold text-text">24,580</p>
+          </motion.div>
+
+          <motion.div
+            animate={{ y: [0, 8, 0] }}
+            transition={{ duration: 4.8, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute bottom-12 left-0 rounded-2xl border border-accent/20 bg-accent/10 px-4 py-3 backdrop-blur-xl"
+          >
+            <p className="text-[10px] font-bold uppercase tracking-widest text-accent">Best this week</p>
+            <p className="mt-1 text-lg font-bold text-text">68,420 pts</p>
+          </motion.div>
         </motion.div>
       </div>
     </section>
