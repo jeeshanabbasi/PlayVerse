@@ -8,7 +8,7 @@ import { NAV_ITEMS } from '@constants/navigation';
 import { Footer } from '@components/layout/Footer';
 import { SettingsDrawer } from '@components/layout/Header/SettingsDrawer';
 import { QuickPlayProvider, useToast } from '@context/index';
-import { CommandPalette, SurpriseMeModal, ArcadeScreensaver, TrophyCelebrationModal, QuickRollDock, ShortcutGuideModal } from '@components/common';
+import { CommandPalette, SurpriseMeModal, ArcadeScreensaver, TrophyCelebrationModal, QuickRollDock, ShortcutGuideModal, MagicMiniDock } from '@components/common';
 import { useKonamiCode } from '@hooks/index';
 import { getStoredItem, setStoredItem } from '@utils/index';
 import { gamesCatalog } from '@data/games';
@@ -268,6 +268,7 @@ export function MainLayout() {
           onClose={() => setShortcutGuideOpen(false)}
         />
         <QuickRollDock />
+        <MagicMiniDock />
         {showScrollTop && (
           <div className="fixed bottom-24 right-4 z-[250] flex items-center gap-2 md:bottom-6">
           <motion.button

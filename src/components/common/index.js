@@ -12,3 +12,4 @@ export { TrophyCelebrationModal } from './TrophyCelebration/TrophyCelebrationMod
 export { QuickRollDock } from './QuickRollDock/QuickRollDock';
 export { ShortcutGuideModal } from './ShortcutGuide/ShortcutGuideModal';
 export { NotificationCenter } from './NotificationCenter/NotificationCenter';
+export { MagicMiniDock } from './MagicMiniDock/MagicMiniDock';
