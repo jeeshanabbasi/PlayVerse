@@ -7,6 +7,8 @@ import { LeaderboardSection } from './sections/LeaderboardSection';
 import { DailyChallengeSection } from './sections/DailyChallengeSection';
 import { RecommendedSection } from './sections/RecommendedSection';
 import { QuickResumeSection } from './sections/QuickResumeSection';
+import { ArcadeMomentumSection } from './sections/ArcadeMomentumSection';
+import { DailyBonusSection } from './sections/DailyBonusSection';
 import { ProfileLevelCard } from '@components/game';
 
 function HomePageComponent() {
@@ -23,7 +25,9 @@ function HomePageComponent() {
       <div className="container-app flex flex-col gap-10 md:gap-14">
         <QuickResumeSection />
         <FeaturedSection />
+        <ArcadeMomentumSection />
         <DailyChallengeSection />
+        <DailyBonusSection />
         <RecommendedSection />
         <ProfileLevelCard />
         <LeaderboardSection />
