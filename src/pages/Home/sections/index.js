@@ -22,3 +22,4 @@ export { ArcadePulseSection } from './ArcadePulseSection';
 export { FreshStartSection } from './FreshStartSection';
 export { ChallengeBurstSection } from './ChallengeBurstSection';
 export { ArcadeMomentumSection } from './ArcadeMomentumSection';
+export { HomePulseSection } from './HomePulseSection';
