@@ -258,6 +258,22 @@ export const gamesCatalog = [
     isNew: true,
     isTrending: true,
   },
+  {
+    id: 'color-rush',
+    title: 'Color Rush',
+    image: gameImage('memory'),
+    genres: ['Casual', 'Action'],
+    platforms: ['web'],
+    difficulty: 'Medium',
+    rating: 4.8,
+    plays: 1200,
+    price: 0,
+    status: 'released',
+    releasedAt: Date.UTC(2026, 11, 26),
+    playTime: 'quick',
+    isNew: true,
+    isTrending: true,
+  },
 ];
 
 export const recentlyPlayedGames = [
