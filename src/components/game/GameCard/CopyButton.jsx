@@ -18,12 +18,11 @@ export function CopyButton({ url }) {
     <button
       type="button"
       onClick={handleCopy}
-      className={`flex items-center gap-1.5 rounded-full border border-border bg-background/80 px-2.5 py-1 text-xs font-medium text-text-secondary hover:text-primary hover:border-primary/40 transition-all duration-200`}
+      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-background/80 text-text-secondary transition-all duration-200 hover:border-primary/40 hover:text-primary"
       title="Copy game link"
-      aria-label="Copy game link"
+      aria-label={copied ? 'Game link copied' : 'Copy game link'}
     >
-      {copied ? <Check className="h-3.5 w-3.5 text-success" /> : <Copy className="h-3.5 w-3.5" />}
-      {copied ? 'Copied!' : 'Copy Link'}
+      {copied ? <Check className="h-4 w-4 text-success" /> : <Copy className="h-4 w-4" />}
     </button>
   );
 }
