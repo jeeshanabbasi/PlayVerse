@@ -10,6 +10,7 @@ import { QuickResumeSection } from './sections/QuickResumeSection';
 import { ArcadeMomentumSection } from './sections/ArcadeMomentumSection';
 import { DailyBonusSection } from './sections/DailyBonusSection';
 import { HomePulseSection } from './sections/HomePulseSection';
+import { HomeMiniFeaturesSection } from './sections/HomeMiniFeaturesSection';
 import { ProfileLevelCard } from '@components/game';
 
 function HomePageComponent() {
@@ -25,6 +26,7 @@ function HomePageComponent() {
       
       <div className="container-app flex flex-col gap-10 md:gap-14">
         <HomePulseSection />
+        <HomeMiniFeaturesSection />
         <QuickResumeSection />
         <FeaturedSection />
         <ArcadeMomentumSection />
