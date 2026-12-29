@@ -1,7 +1,8 @@
 import { memo } from 'react';
 import { motion } from 'framer-motion';
+import { ArrowUpRight, Code2, Cpu, Gamepad2, Heart, Rocket, ShieldCheck, Sparkles, Zap } from 'lucide-react';
 import { Container } from '@components/layout';
-import { Code2, Cpu, Rocket } from 'lucide-react';
+import { gamesCatalog } from '@data/games';
 import { pageFade } from '@utils/index';
 
 function GithubIcon(props) {
@@ -22,86 +23,191 @@ function GithubIcon(props) {
 }
 
 function AboutPageComponent() {
+  const releasedCount = gamesCatalog.filter((game) => game.status === 'released').length;
+  const genreCount = new Set(gamesCatalog.flatMap((game) => game.genres)).size;
+
+  const values = [
+    {
+      icon: Zap,
+      title: 'Instant by design',
+      description: 'No downloads or sign-in walls. Choose a game and start playing in seconds.',
+      accent: 'text-accent',
+      surface: 'bg-accent/10 border-accent/20',
+    },
+    {
+      icon: ShieldCheck,
+      title: 'Private progression',
+      description: 'Scores and achievements stay on your device, with no account or tracking required.',
+      accent: 'text-primary',
+      surface: 'bg-primary/10 border-primary/20',
+    },
+    {
+      icon: Heart,
+      title: 'Built for everyone',
+      description: 'Quick, accessible games for every mood—from relaxed puzzles to action-packed runs.',
+      accent: 'text-warning',
+      surface: 'bg-warning/10 border-warning/20',
+    },
+  ];
+
+  const stack = [
+    { label: 'Interface', value: 'React 19' },
+    { label: 'Styling', value: 'Tailwind CSS' },
+    { label: 'Motion', value: 'Framer Motion' },
+    { label: 'Game Engine', value: 'Phaser' },
+  ];
+
   return (
     <motion.div
       initial={pageFade.initial}
       animate={pageFade.animate}
       exit={pageFade.exit}
       transition={pageFade.transition}
-      className="pb-16 pt-8 md:pt-16"
+      className="overflow-hidden pb-16"
     >
-      <Container className="max-w-3xl space-y-12">
-        {/* Title */}
-        <div className="space-y-4">
-          <p className="text-label text-primary">About Platform</p>
-          <h1 className="text-display-lg md:text-display-xl font-bold tracking-tight text-text">
-            PlayVerse
-          </h1>
-          <p className="text-body-lg text-text-secondary text-base md:text-lg">
-            A premium browser games platform designed with a philosophy of absolute simplicity, high readability, and instant gameplay.
-          </p>
-        </div>
-
-        {/* Content sections with Apple/Linear spacing */}
-        <div className="space-y-8 pt-4">
-          
-          {/* Purpose */}
-          <div className="flex gap-4 items-start">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-elevated border border-border text-primary">
-              <Rocket className="h-5 w-5" />
-            </span>
-            <div className="space-y-2">
-              <h2 className="text-heading-md font-semibold text-text">Purpose</h2>
-              <p className="text-body-md text-text-secondary">
-                To serve as a clean, ad-free portfolio displaying high-quality, lightweight mini browser games. The user experience is optimized for instant play without complex dashboards, store listings, and fake multiplayer statistics.
+      <section className="relative border-b border-border/70">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_75%_30%,rgba(var(--primary-rgb),0.16),transparent_28%),radial-gradient(circle_at_20%_70%,rgba(var(--accent-rgb),0.10),transparent_24%)]" aria-hidden="true" />
+        <Container className="relative py-16 md:py-24">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+            className="grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr]"
+          >
+            <div className="max-w-3xl">
+              <span className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-primary">
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                About PlayVerse
+              </span>
+              <h1 className="mt-6 text-display-lg font-bold leading-[0.98] tracking-tight text-text md:text-display-xl">
+                One place for
+                <span className="gradient-text block">small worlds, big escapes.</span>
+              </h1>
+              <p className="mt-6 max-w-2xl text-base leading-relaxed text-text-secondary md:text-lg">
+                PlayVerse is a focused browser arcade built for instant fun. No downloads, no clutter—just polished games that respect your time and keep your progress close.
               </p>
+              <a
+                href="/games"
+                className="btn-primary mt-8"
+              >
+                <Gamepad2 className="h-4.5 w-4.5" aria-hidden="true" />
+                Explore the arcade
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="col-span-2 rounded-3xl border border-primary/20 bg-surface/80 p-6 backdrop-blur-xl">
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-text-muted">Arcade collection</p>
+                <p className="mt-2 text-5xl font-bold tabular-nums text-text">{releasedCount}</p>
+                <p className="mt-2 text-sm text-text-secondary">Ready-to-play browser games</p>
+              </div>
+              <div className="rounded-2xl border border-border bg-surface/80 p-5">
+                <p className="text-3xl font-bold text-accent">{genreCount}</p>
+                <p className="mt-1 text-xs text-text-secondary">Genres</p>
+              </div>
+              <div className="rounded-2xl border border-border bg-surface/80 p-5">
+                <p className="text-3xl font-bold text-primary">100%</p>
+                <p className="mt-1 text-xs text-text-secondary">Local first</p>
+              </div>
+            </div>
+          </motion.div>
+        </Container>
+      </section>
+
+      <Container className="space-y-14 py-14 md:space-y-20 md:py-20">
+        <section>
+          <div className="mb-7 max-w-xl">
+            <p className="text-label text-primary">What matters</p>
+            <h2 className="mt-2 text-display-md font-bold tracking-tight text-text">A better way to play</h2>
+          </div>
+          <div className="grid gap-4 md:grid-cols-3">
+            {values.map((value, index) => {
+              const Icon = value.icon;
+              return (
+                <motion.article
+                  key={value.title}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '-40px' }}
+                  transition={{ delay: index * 0.08 }}
+                  className="rounded-2xl border border-border bg-surface p-6 transition duration-300 hover:-translate-y-1 hover:border-border-hover"
+                >
+                  <span className={`flex h-11 w-11 items-center justify-center rounded-xl border ${value.surface} ${value.accent}`}>
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <h3 className="mt-5 text-lg font-bold text-text">{value.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-text-secondary">{value.description}</p>
+                </motion.article>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="grid gap-5 lg:grid-cols-[0.85fr_1.15fr]">
+          <motion.article
+            initial={{ opacity: 0, x: -16 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, margin: '-40px' }}
+            className="relative overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-br from-primary/12 via-surface to-surface p-6 md:p-8"
+          >
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-primary/25 bg-primary/10 text-primary">
+              <Rocket className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <p className="mt-6 text-label text-primary">Our purpose</p>
+            <h2 className="mt-2 text-2xl font-bold text-text">Make play feel effortless.</h2>
+            <p className="mt-4 max-w-md text-sm leading-relaxed text-text-secondary">
+              We keep the platform lean, readable, and ad-free—so the games remain the center of every visit.
+            </p>
+          </motion.article>
+
+          <motion.article
+            initial={{ opacity: 0, x: 16 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, margin: '-40px' }}
+            className="rounded-3xl border border-border bg-surface p-6 md:p-8"
+          >
+            <div className="flex items-center gap-3">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-accent/25 bg-accent/10 text-accent">
+                <Cpu className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div>
+                <p className="text-label text-accent">Under the hood</p>
+                <h2 className="mt-1 text-xl font-bold text-text">Modern, modular stack</h2>
+              </div>
+            </div>
+            <div className="mt-6 grid grid-cols-2 gap-3">
+              {stack.map((item) => (
+                <div key={item.label} className="rounded-xl border border-border/80 bg-background/30 px-4 py-3">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-text-muted">{item.label}</p>
+                  <p className="mt-1 text-sm font-semibold text-text">{item.value}</p>
+                </div>
+              ))}
+            </div>
+          </motion.article>
+        </section>
+
+        <section className="rounded-3xl border border-border bg-surface p-6 md:flex md:items-center md:justify-between md:p-8">
+          <div className="flex items-start gap-4">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-background/40 text-text-secondary">
+              <Code2 className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <p className="font-bold text-text">Open project</p>
+              <p className="mt-1 text-sm text-text-secondary">MIT licensed and actively being shaped by the community.</p>
             </div>
           </div>
-
-          {/* Tech Stack */}
-          <div className="flex gap-4 items-start">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-elevated border border-border text-accent">
-              <Cpu className="h-5 w-5" />
-            </span>
-            <div className="space-y-2">
-              <h2 className="text-heading-md font-semibold text-text">Tech Stack</h2>
-              <p className="text-body-md text-text-secondary">
-                Built with a modular frontend architecture including React 19, Tailwind CSS, Vite, and Framer Motion. The underlying games run on a modular Phaser 3 canvas with direct state hookups to React and custom local storage progress.
-              </p>
-            </div>
-          </div>
-
-          {/* Future Roadmap */}
-          <div className="flex gap-4 items-start">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-elevated border border-border text-primary">
-              <Code2 className="h-5 w-5" />
-            </span>
-            <div className="space-y-2">
-              <h2 className="text-heading-md font-semibold text-text">Future Roadmap</h2>
-              <p className="text-body-md text-text-secondary">
-                We plan to integrate seasonal game skins, modular board sizes, cross-device layout synchronizations, and sound synthesizer customization.
-              </p>
-            </div>
-          </div>
-
-        </div>
-
-        {/* GitHub / Repository Link */}
-        <div className="pt-6 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-body-sm text-text-muted">
-            Code licensed under MIT.
-          </p>
           <a
-            href="https://github.com"
+            href="https://github.com/jeeshanabbasi/PlayVerse"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-surface hover:bg-surface-hover border border-border text-text-secondary hover:text-text text-sm transition-colors"
+            className="mt-5 inline-flex items-center gap-2 rounded-xl border border-border bg-background/40 px-4 py-2.5 text-sm font-semibold text-text-secondary transition hover:border-primary/40 hover:text-primary md:mt-0"
           >
             <GithubIcon className="h-4.5 w-4.5" />
-            <span>GitHub Repository</span>
+            View repository
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </a>
-        </div>
-
+        </section>
       </Container>
     </motion.div>
   );
