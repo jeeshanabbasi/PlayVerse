@@ -1,6 +1,6 @@
-import { memo } from 'react';
-import { motion } from 'framer-motion';
-import { ArrowUpRight, Code2, Cpu, Gamepad2, Heart, Rocket, ShieldCheck, Sparkles, Zap } from 'lucide-react';
+import { memo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowDown, ArrowUpRight, Check, ChevronDown, Code2, Cpu, Gamepad2, Heart, Rocket, ShieldCheck, Sparkles, Zap } from 'lucide-react';
 import { Container } from '@components/layout';
 import { gamesCatalog } from '@data/games';
 import { pageFade } from '@utils/index';
@@ -23,8 +23,29 @@ function GithubIcon(props) {
 }
 
 function AboutPageComponent() {
+  const [expandedMilestone, setExpandedMilestone] = useState(0);
   const releasedCount = gamesCatalog.filter((game) => game.status === 'released').length;
   const genreCount = new Set(gamesCatalog.flatMap((game) => game.genres)).size;
+  const roadmap = [
+    {
+      label: 'Available now',
+      title: 'The instant-play arcade',
+      description: 'Browse and launch a growing collection of games, save favorites, track scores, and earn achievements—all from your browser.',
+      status: 'Live',
+    },
+    {
+      label: 'Exploring next',
+      title: 'More ways to play',
+      description: 'We’re exploring fresh game modes, new challenges, and ways to make each session feel rewarding. Ideas may change as PlayVerse grows.',
+      status: 'In progress',
+    },
+    {
+      label: 'On the horizon',
+      title: 'A more connected experience',
+      description: 'Cross-device progress and additional community features are possibilities for the future; there’s no release date yet.',
+      status: 'Planned',
+    },
+  ];
 
   const values = [
     {
@@ -185,6 +206,65 @@ function AboutPageComponent() {
               ))}
             </div>
           </motion.article>
+        </section>
+
+        <section aria-labelledby="roadmap-title">
+          <div className="mb-7 max-w-2xl">
+            <p className="text-label text-accent">Where we’re headed</p>
+            <h2 id="roadmap-title" className="mt-2 text-display-md font-bold tracking-tight text-text">The PlayVerse roadmap</h2>
+            <p className="mt-3 text-sm leading-relaxed text-text-secondary">
+              A snapshot of what’s here and what we’re exploring. Future ideas are not release commitments.
+            </p>
+          </div>
+
+          <div className="overflow-hidden rounded-3xl border border-border bg-surface">
+            {roadmap.map((milestone, index) => {
+              const isExpanded = expandedMilestone === index;
+              return (
+                <div key={milestone.title} className={index > 0 ? 'border-t border-border' : ''}>
+                  <h3>
+                    <button
+                      type="button"
+                      aria-expanded={isExpanded}
+                      aria-controls={`roadmap-panel-${index}`}
+                      onClick={() => setExpandedMilestone(isExpanded ? -1 : index)}
+                      className="flex w-full items-center gap-4 px-5 py-5 text-left transition-colors hover:bg-surface-hover/60 md:px-7"
+                    >
+                      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${index === 0 ? 'border-success/25 bg-success/10 text-success' : 'border-border bg-background/40 text-text-muted'}`}>
+                        {index === 0 ? <Check className="h-5 w-5" aria-hidden="true" /> : <ArrowDown className="h-5 w-5" aria-hidden="true" />}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-text-muted">{milestone.label}</span>
+                        <span className="mt-1 block text-base font-bold text-text md:text-lg">{milestone.title}</span>
+                      </span>
+                      <span className={`hidden rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider sm:inline-flex ${index === 0 ? 'border-success/25 bg-success/10 text-success' : 'border-border bg-background/40 text-text-muted'}`}>
+                        {milestone.status}
+                      </span>
+                      <ChevronDown className={`h-5 w-5 shrink-0 text-text-muted transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`} aria-hidden="true" />
+                    </button>
+                  </h3>
+                  <AnimatePresence initial={false}>
+                    {isExpanded && (
+                      <motion.div
+                        id={`roadmap-panel-${index}`}
+                        role="region"
+                        aria-label={`${milestone.title} details`}
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.22, ease: 'easeInOut' }}
+                        className="overflow-hidden"
+                      >
+                        <p className="max-w-3xl px-5 pb-5 pl-[4.75rem] text-sm leading-relaxed text-text-secondary md:px-7 md:pb-6 md:pl-[6.25rem]">
+                          {milestone.description}
+                        </p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            })}
+          </div>
         </section>
 
         <section className="rounded-3xl border border-border bg-surface p-6 md:flex md:items-center md:justify-between md:p-8">
