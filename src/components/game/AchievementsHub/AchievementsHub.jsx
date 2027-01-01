@@ -7,6 +7,65 @@ import { CircularProgress } from '@ui';
 import { useQuickPlay } from '@context/index';
 import { playUiClick, startAmbientSoundscape, stopAmbientSoundscape } from '@utils/index';
 
+const DEFAULT_PROFILE = { nickname: 'Jeeshan Abbasi', avatar: '👾' };
+
+function readProfile() {
+  try {
+    const raw = window.localStorage.getItem('playverse_profile');
+    if (!raw) return DEFAULT_PROFILE;
+
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return DEFAULT_PROFILE;
+    }
+
+    const nickname = typeof parsed.nickname === 'string'
+      ? [...parsed.nickname.trim()].slice(0, 32).join('')
+      : '';
+    const avatar = typeof parsed.avatar === 'string'
+      ? [...parsed.avatar.trim()].slice(0, 8).join('')
+      : '';
+
+    return {
+      nickname: nickname || DEFAULT_PROFILE.nickname,
+      avatar: avatar || DEFAULT_PROFILE.avatar,
+    };
+  } catch {
+    return DEFAULT_PROFILE;
+  }
+}
+
+function isAchievementDefinition(item) {
+  return Boolean(
+    item
+    && typeof item.id === 'string'
+    && item.id.length > 0
+    && item.id.length <= 80
+    && typeof item.name === 'string'
+    && item.name.length > 0
+    && item.name.length <= 100
+  );
+}
+
+function readUnlockedIds(gameId, achievements) {
+  const allowedIds = new Set(achievements.map((item) => item.id));
+  try {
+    const raw = window.localStorage.getItem(`playverse.game.${gameId}.achievements`);
+    if (!raw) return new Set();
+
+    const stored = JSON.parse(raw);
+    if (!Array.isArray(stored)) return new Set();
+
+    return new Set(
+      stored
+        .filter((id) => typeof id === 'string' && allowedIds.has(id))
+        .slice(0, allowedIds.size),
+    );
+  } catch {
+    return new Set();
+  }
+}
+
 function NextBadgePrompt({ badge, onPlay }) {
   if (!badge) return null;
 
@@ -39,32 +98,11 @@ function AchievementsHubComponent() {
   const [ambience, setAmbience] = useState(false);
   const [achievementsUpdateKey, setAchievementsUpdateKey] = useState(0);
   const { openGame } = useQuickPlay();
-  const [profile, setProfile] = useState(() => {
-    try {
-      const stored = localStorage.getItem('playverse_profile');
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        return {
-          nickname: parsed.nickname || 'Jeeshan Abbasi',
-          avatar: parsed.avatar || '👾',
-        };
-      }
-    } catch {}
-    return { nickname: 'Jeeshan Abbasi', avatar: '👾' };
-  });
+  const [profile, setProfile] = useState(readProfile);
 
   useEffect(() => {
     const handleProfileUpdate = () => {
-      try {
-        const stored = localStorage.getItem('playverse_profile');
-        if (stored) {
-          const parsed = JSON.parse(stored);
-          setProfile({
-            nickname: parsed.nickname || 'Jeeshan Abbasi',
-            avatar: parsed.avatar || '👾',
-          });
-        }
-      } catch {}
+      setProfile(readProfile());
       setAchievementsUpdateKey((k) => k + 1);
     };
     window.addEventListener('playverse_profile_updated', handleProfileUpdate);
@@ -94,31 +132,33 @@ function AchievementsHubComponent() {
 
     gamesCatalog.forEach((game) => {
       const definition = resolvePlayableDefinition(game.id);
-      const achievements = definition?.achievements ?? [];
+      const seenIds = new Set();
+      const achievements = (Array.isArray(definition?.achievements) ? definition.achievements : [])
+        .filter((item) => {
+          if (!isAchievementDefinition(item) || seenIds.has(item.id)) return false;
+          seenIds.add(item.id);
+          return true;
+        });
       total += achievements.length;
-
-      let stored = [];
-      try {
-        const raw = localStorage.getItem(`playverse.game.${game.id}.achievements`);
-        if (raw) stored = JSON.parse(raw);
-      } catch {
-        stored = [];
-      }
+      const stored = readUnlockedIds(game.id, achievements);
 
       achievements.forEach((item) => {
-        const isUnlocked = stored.includes(item.id);
+        const isUnlocked = stored.has(item.id);
         if (isUnlocked) {
           unlocked += 1;
           unlockedBadges.push({
             ...item,
+            name: item.name.slice(0, 100),
+            description: typeof item.description === 'string' ? item.description.slice(0, 240) : '',
+            icon: typeof item.icon === 'string' ? [...item.icon].slice(0, 8).join('') : '🏆',
             gameTitle: game.title,
             gameId: game.id,
           });
         }
       });
 
-      const unlockedInGame = achievements.filter((item) => stored.includes(item.id)).length;
-      const nextLockedBadge = achievements.find((item) => !stored.includes(item.id));
+      const unlockedInGame = achievements.filter((item) => stored.has(item.id)).length;
+      const nextLockedBadge = achievements.find((item) => !stored.has(item.id));
       if (nextLockedBadge) {
         nextBadgeCandidates.push({
           ...nextLockedBadge,
@@ -132,7 +172,13 @@ function AchievementsHubComponent() {
     });
 
     // Check for secret platform Konami code Easter Egg achievement
-    if (localStorage.getItem('playverse_konami_unlocked') === 'true') {
+    let konamiUnlocked = false;
+    try {
+      konamiUnlocked = window.localStorage.getItem('playverse_konami_unlocked') === 'true';
+    } catch {
+      konamiUnlocked = false;
+    }
+    if (konamiUnlocked) {
       unlocked += 1;
       total += 1;
       unlockedBadges.unshift({
@@ -176,7 +222,9 @@ function AchievementsHubComponent() {
         </div>
         <div className="flex flex-wrap items-center gap-4 shrink-0">
           <button
+            type="button"
             onClick={toggleAmbience}
+            aria-pressed={ambience}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-medium transition-all duration-200 outline-none select-none ${
               ambience
                 ? 'bg-primary/10 border-primary/30 text-primary shadow-[var(--shadow-glow)]'
@@ -216,7 +264,9 @@ function AchievementsHubComponent() {
           </div>
           
           <button
+            type="button"
             onClick={toggleAmbience}
+            aria-pressed={ambience}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-medium transition-all duration-200 md:mx-auto outline-none select-none ${
               ambience
                 ? 'bg-primary/10 border-primary/30 text-primary shadow-[var(--shadow-glow)]'
@@ -246,7 +296,8 @@ function AchievementsHubComponent() {
         
         <div className="flex gap-3 overflow-x-auto pb-1 scrollbar-none [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {stats.unlockedBadges.map((badge, idx) => (
-            <motion.div
+            <motion.button
+              type="button"
               key={`${badge.gameId}-${badge.id}`}
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -264,8 +315,9 @@ function AchievementsHubComponent() {
                   })
                 );
               }}
-              className="flex items-center gap-3 shrink-0 px-4 py-3 rounded-xl border border-primary/20 bg-primary/5 hover:border-primary/40 hover:bg-primary/10 transition-all cursor-pointer shadow-sm active:scale-95 select-none"
-              title="Click to inspect 3D Trophy celebration"
+              className="flex items-center gap-3 shrink-0 px-4 py-3 rounded-xl border border-primary/20 bg-primary/5 text-left hover:border-primary/40 hover:bg-primary/10 transition-all shadow-sm active:scale-95 select-none"
+              aria-label={`View ${badge.name} achievement celebration`}
+              title="View achievement celebration"
             >
               <span className="text-xl leading-none" aria-hidden="true">
                 {badge.icon ?? '🏆'}
@@ -274,7 +326,7 @@ function AchievementsHubComponent() {
                 <p className="text-xs font-bold text-text truncate">{badge.name}</p>
                 <p className="text-[10px] text-text-secondary truncate mt-0.5">{badge.gameTitle}</p>
               </div>
-            </motion.div>
+            </motion.button>
           ))}
         </div>
       </div>
